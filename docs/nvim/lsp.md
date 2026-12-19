@@ -40,8 +40,10 @@ exclude mechanism.
 | `nvim/lua/lsp/providers/*.lua` | Per-server overrides, merged over the defaults by `manager.resolve_config()`. `jdtls`, `jsonls`, `lua_ls`, `tailwindcss`, `vuels`, `yamlls`. |
 | `nvim/lua/lsp/jdtls/*` | jdtls-only helpers: `config.lua` (paths, markers, root resolution, workspace dir), `lombok.lua`, `decompile.lua`, `cursor.lua` (Java type cursor on initial open), `copy.lua` (Java copy helpers; registers `<leader>ly` buffer-locally on `FileType java` to copy the fully qualified name under the cursor, so it reports "not attached" while jdtls is still starting). |
 | `nvim/lua/lsp/inlay_hints.lua` | Generic inlay hints helpers: `setup` registers `<leader>lh` buffer-locally; `common_on_attach` calls it for servers advertising `textDocument/inlayHint`, and the jdtls provider calls `enable`/`setup` because JDT LS registers that capability dynamically after initialize. |
-| `nvim/lua/lsp/document-symbols.lua` | Telescope picker for `textDocument/documentSymbol`, using the shared symbol row layout. |
-| `nvim/lua/lsp/workspace-symbols.lua` | Async, debounced Telescope picker for `workspace/symbol`; skips empty queries and falls back to another buffer's client. |
+| `nvim/lua/lsp/document-symbols.lua` | Async Telescope picker for `textDocument/documentSymbol`, using the shared symbol row layout. |
+| `nvim/lua/lsp/locations.lua` | Async Telescope pickers for `textDocument/references`, `textDocument/definition` and `textDocument/implementation`. |
+| `nvim/lua/lsp/picker.lua` | Shared open-immediately Telescope picker plumbing for LSP requests: shows a `Loading...` prompt title while waiting, loads results asynchronously (once and cached, or debounced per prompt), and filters the cached entries on later prompt edits. |
+| `nvim/lua/lsp/workspace-symbols.lua` | Async, debounced Telescope picker for `workspace/symbol` built on `lsp.picker`; skips empty queries and falls back to another buffer's client. |
 | `nvim/lua/lsp/symbol-layout.lua` | Shared symbol entry maker/display: content-aligned name, type and optional path columns sized to the result window. |
 | `nvim/lua/lsp/null-ls/*` | Formatters, linters and code actions. A separate system from the above. |
 | `nvim/lua/core/info.lua` | The `:NeovimInfo` popup, including the automatic-LSP section. |
