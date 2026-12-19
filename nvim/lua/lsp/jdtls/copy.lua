@@ -4,12 +4,21 @@
 
 local M = {}
 
---- Register copy mappings for a buffer with jdtls attached.
---- @param bufnr integer
-function M.setup(bufnr)
-    vim.keymap.set("n", "<leader>ly", M.fqn, {
-        buffer = bufnr,
-        desc = "Copy Fully Qualified Name",
+--- Register the copy mapping on every Java buffer.
+--- Done from a FileType autocmd rather than jdtls `on_attach` so that pressing
+--- the key while the server is still starting reports "not attached" instead
+--- of the mapping not existing yet.
+function M.setup()
+    local group = vim.api.nvim_create_augroup("jdtls_copy", { clear = true })
+    vim.api.nvim_create_autocmd("FileType", {
+        group = group,
+        pattern = "java",
+        callback = function(args)
+            vim.keymap.set("n", "<leader>ly", M.fqn, {
+                buffer = args.buf,
+                desc = "Copy Fully Qualified Name",
+            })
+        end,
     })
 end
 
