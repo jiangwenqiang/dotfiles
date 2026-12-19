@@ -109,7 +109,6 @@ M.config = function()
     { "<leader>ld", "<cmd>Telescope diagnostics bufnr=0 theme=get_ivy<cr>", desc = "Buffer Diagnostics" },
     { "<leader>lw", "<cmd>Telescope diagnostics<cr>", desc = "Diagnostics" },
     { "<leader>lf", "<cmd>lua require('lsp.utils').format()<cr>", desc = "Format" },
-    { "<leader>lh", "<cmd>lua require('lsp.jdtls.inlay_hints').toggle()<cr>", desc = "Toggle Inlay Hints" },
     { "<leader>li", "<cmd>checkhealth vim.lsp<cr>", desc = "Info" },
     { "<leader>lI", "<cmd>Mason<cr>", desc = "Mason Info" },
     { "<leader>lj", jump_diagnostic(1), desc = "Next Diagnostic" },

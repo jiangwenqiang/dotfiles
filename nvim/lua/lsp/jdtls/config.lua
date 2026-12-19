@@ -216,6 +216,54 @@ function M.get_root_markers()
     return vim.list_extend(M.ROOT_MARKERS_MULTI, M.ROOT_MARKERS_SINGLE)
 end
 
+--- Read the `<module>` paths declared by a Maven reactor pom.
+---@param pom_file string
+---@return table<string, boolean> modules Relative paths, normalized
+local function read_maven_modules(pom_file)
+    local modules = {}
+    local ok, lines = pcall(vim.fn.readfile, pom_file)
+    if not ok then
+        return modules
+    end
+
+    local text = table.concat(lines, "\n"):gsub("<!%-%-.-%-%->", "")
+    for module in text:gmatch("<module>%s*([^<%s]+)%s*</module>") do
+        module = module:gsub("\\", "/"):gsub("^%./", ""):gsub("/+$", "")
+        modules[module] = true
+    end
+    return modules
+end
+
+--- Is `module_dir` reachable from `root` by following `<modules>` declarations?
+--- Walks upward through pom-bearing ancestors so nested reactors are not mistaken for
+--- orphan modules; directories without a pom are skipped, leaving the relative path
+--- from the next pom-bearing ancestor.
+---@param root string
+---@param module_dir string
+---@return boolean
+local function is_maven_reactor_module(root, module_dir)
+    local child = module_dir
+    local parent = vim.fs.dirname(module_dir)
+    while parent and (parent == root or vim.startswith(parent, root .. "/")) do
+        local pom_file = parent .. "/pom.xml"
+        if vim.fn.filereadable(pom_file) == 1 then
+            local relative = child:sub(#parent + 2)
+            if not read_maven_modules(pom_file)[relative] then
+                return false
+            end
+            if parent == root then
+                return true
+            end
+            child = parent
+        end
+        if parent == root then
+            break
+        end
+        parent = vim.fs.dirname(parent)
+    end
+    return false
+end
+
 --- Find project root by searching for marker files
 ---@param filepath string|nil Path to current file
 ---@return string|nil root_dir Project root directory, or nil if not found
@@ -233,6 +281,21 @@ function M.find_project_root(filepath)
     -- First try multi-module markers (finds repo root in monorepos)
     local root = vim.fs.root(filepath, M.ROOT_MARKERS_MULTI)
     if root then
+        -- jdtls imports only the modules declared by the root pom. A nested Maven
+        -- project the reactor does not list never enters the workspace, so its files
+        -- resolve no Java elements (java.getFullyQualifiedName returns null). Give
+        -- such an orphan module its own root instead of the repository root.
+        local nearest_pom_root = vim.fs.root(filepath, "pom.xml")
+        local root_pom = root .. "/pom.xml"
+        if
+            nearest_pom_root
+            and nearest_pom_root ~= root
+            and vim.startswith(nearest_pom_root, root .. "/")
+            and vim.fn.filereadable(root_pom) == 1
+            and not is_maven_reactor_module(root, nearest_pom_root)
+        then
+            return nearest_pom_root
+        end
         return root
     end
 

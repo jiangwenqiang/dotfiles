@@ -52,6 +52,47 @@ function M.config()
   }
 end
 
+--- Find the nearest ancestor that is both a git repository and a Maven project.
+--- project.nvim's pattern detection stops at the nearest directory containing any
+--- single marker, which in a multi-module Maven repo is the module's own pom.xml.
+--- A directory carrying both `.git` and `pom.xml` is the repository root, so treat
+--- it as authoritative and ignore module poms below it.
+---@param start_dir string
+---@return string|nil
+local function find_git_maven_root(start_dir)
+  local dir = start_dir
+  while dir and dir ~= "" do
+    local has_git = vim.fn.filereadable(dir .. "/.git") == 1 or vim.fn.isdirectory(dir .. "/.git") == 1
+    if has_git and vim.fn.filereadable(dir .. "/pom.xml") == 1 then
+      return dir
+    end
+    local parent = vim.fs.dirname(dir)
+    if not parent or parent == dir then
+      return nil
+    end
+    dir = parent
+  end
+end
+
+--- project.nvim has no way to require two markers in the same directory, so wrap
+--- its pattern finder: try the `.git` + `pom.xml` root first, then fall back to the
+--- stock nearest-pattern search for standalone Maven projects and other patterns.
+local function wrap_pattern_detection()
+  local project = require("project_nvim.project")
+  if project._git_maven_root_wrapped then
+    return
+  end
+  local find_pattern_root = project.find_pattern_root
+  project.find_pattern_root = function()
+    local locked = find_git_maven_root(vim.fn.expand("%:p:h", true))
+    if locked then
+      return locked, "pattern .git+pom.xml"
+    end
+    return find_pattern_root()
+  end
+  project._git_maven_root_wrapped = true
+end
+
 function M.setup()
   local status_ok, project = pcall(require, "project_nvim")
   if not status_ok then
@@ -59,6 +100,7 @@ function M.setup()
   end
 
   project.setup(cfg.builtin.project)
+  wrap_pattern_detection()
   if cfg.builtin.project.on_config_done then
     cfg.builtin.project.on_config_done(project)
   end

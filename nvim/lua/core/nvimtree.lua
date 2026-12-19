@@ -27,7 +27,9 @@ function M.config()
       view = {
         adaptive_size = false,
         centralize_selection = true,
-        width = 30,
+        -- Grow with grouped/long names up to a sensible cap; full_name shows the
+        -- rest in a floating line when the cursor lands on an overflowing node.
+        width = { min = 30, max = 50, padding = 1 },
         cursorline = true,
         debounce_delay = 15,
         side = "left",
@@ -50,11 +52,13 @@ function M.config()
       },
       renderer = {
         add_trailing = false,
-        group_empty = false,
+        -- Compress single-child chains such as src/main/java/com/.../package
+        -- into one row; otherwise deep Java packages consume the sidebar width.
+        group_empty = true,
         highlight_git = "name",
         highlight_opened_files = "none",
         root_folder_label = ":t",
-        full_name = false,
+        full_name = true,
         indent_width = 2,
         special_files = { "Cargo.toml", "Makefile", "README.md", "readme.md" },
         symlink_destination = true,
@@ -293,12 +297,23 @@ local function on_attach(bufnr)
     return { desc = "nvim-tree: " .. desc, buffer = bufnr, noremap = true, silent = true, nowait = true }
   end
 
+  -- NvimTree treats opening the root row like entering `..`, which moves the tree
+  -- root above the project. Keep the project root fixed: ignore open on the root
+  -- row, while the default `-` mapping remains available for an explicit cd-up.
+  local function open_node()
+    local node = api.tree.get_node_under_cursor()
+    if node and node.name == ".." then
+      return
+    end
+    api.node.open.edit()
+  end
+
   api.config.mappings.default_on_attach(bufnr)
 
   local useful_keys = {
-    ["l"] = { api.node.open.edit, opts "Open" },
-    ["o"] = { api.node.open.edit, opts "Open" },
-    ["<CR>"] = { api.node.open.edit, opts "Open" },
+    ["l"] = { open_node, opts "Open" },
+    ["o"] = { open_node, opts "Open" },
+    ["<CR>"] = { open_node, opts "Open" },
     ["v"] = { api.node.open.vertical, opts "Open: Vertical Split" },
     ["h"] = { api.node.navigate.parent_close, opts "Close Directory" },
     ["C"] = { api.tree.change_root_to_node, opts "CD" },
