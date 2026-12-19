@@ -1,0 +1,128 @@
+local servers = {
+  autotools_ls = {},
+  bashls = {},
+  clangd = {},
+  cssls = {},
+  gh_actions_ls = {},
+  home_assistant = {},
+  html = {},
+  jdtls = {},
+  jsonls = {},
+  kotlin_language_server = {},
+  lemminx = {},
+  ltex_plus = {},
+  lua_ls = {},
+  oxlint = {},
+  postgres_lsp = {},
+  rust_analyzer = {},
+  shuck = {},
+  sqruff = {},
+  tailwindcss = {},
+  textlsp = {},
+  ts_ls = {},
+  vimls = {},
+  yamlls = {},
+  zizmor = {},
+}
+
+local skipped_filetypes = { "markdown", "rst", "plaintext", "toml", "proto" }
+
+local join_paths = require("utils").join_paths
+
+return {
+  ---@usage Built-in server whitelist. Only these mason-managed servers may be enabled and
+  ---installed. nvim/config.lua overrides entries here and may disable a whitelisted server
+  ---with `cfg.lsp.servers.<name> = false` or `{ enabled = false }`; it does not maintain the list.
+  servers = servers,
+  ---@deprecated use vim.diagnostic.config({ ... }) instead
+  diagnostics = {},
+  document_highlight = false,
+  code_lens_refresh = true,
+  on_attach_callback = nil,
+  on_init_callback = nil,
+  automatic_configuration = {
+    ---@usage list of filetypes that the automatic installer will skip
+    skipped_filetypes = skipped_filetypes,
+  },
+  buffer_mappings = {
+    normal_mode = {
+      ["K"] = { "<cmd>lua vim.lsp.buf.hover({ border = 'rounded' })<cr>", "Show hover" },
+      ["gd"] = {
+        function()
+          require("telescope.builtin").lsp_definitions()
+        end,
+        "Goto definition",
+      },
+      ["gD"] = { "<cmd>lua vim.lsp.buf.declaration()<cr>", "Goto Declaration" },
+      ["gr"] = {
+        function()
+          require("telescope.builtin").lsp_references({
+            jump_type = "never",
+            include_current_line = true,
+          })
+        end,
+        "Goto references",
+      },
+      ["gI"] = {
+        function()
+          require("telescope.builtin").lsp_implementations({
+            jump_type = "never",
+          })
+        end,
+        "Goto Implementation",
+      },
+      ["gs"] = { "<cmd>lua vim.lsp.buf.signature_help({ border = 'rounded' })<cr>", "show signature help" },
+      ["gL"] = {
+        function()
+          local float = vim.diagnostic.config().float
+
+          if float then
+            local config = type(float) == "table" and float or {}
+            config.scope = "line"
+
+            vim.diagnostic.open_float(config)
+          end
+        end,
+        "Show line diagnostics",
+      },
+    },
+    insert_mode = {},
+    visual_mode = {},
+  },
+  buffer_options = {
+    --- enable completion triggered by <c-x><c-o>
+    omnifunc = "v:lua.vim.lsp.omnifunc",
+    --- use gq for formatting
+    formatexpr = "v:lua.vim.lsp.formatexpr(#{timeout_ms:500})",
+  },
+  ---@usage settings handed straight to `require("mason-lspconfig").setup()`
+  installer = {
+    setup = {
+      ---@usage nothing is installed ahead of time — a server is installed the first time a
+      ---file of one of its filetypes is opened. See lsp/manager.lua
+      ensure_installed = {},
+      ---@usage mason-lspconfig would otherwise enable every installed server it knows about.
+      ---Enabling is driven by lsp/filetypes.lua instead, so it has to be off.
+      automatic_enable = false,
+    },
+  },
+  nlsp_settings = {
+    setup = {
+      config_home = join_paths(get_config_dir(), "lsp-settings"),
+      -- set to false to overwrite schemastore.nvim
+      append_default_schemas = true,
+      ignored_servers = {},
+      loader = "json",
+    },
+  },
+  null_ls = {
+    setup = {
+      debug = false,
+    },
+    config = {},
+  },
+  ---@deprecated use `cfg.lsp.servers.<name> = { enabled = false }` instead
+  override = {},
+  ---@deprecated use cfg.lsp.installer.setup.automatic_installation instead
+  automatic_servers_installation = nil,
+}
