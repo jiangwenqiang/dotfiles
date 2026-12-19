@@ -105,7 +105,11 @@ return {
         })
     end,
 
-    root_markers = config.get_root_markers(),
+    ---`root_dir` takes precedence over `root_markers`; `find_project_root` keeps marker
+    ---priority but handles nested Maven projects the outer reactor does not declare.
+    root_dir = function(bufnr, on_dir)
+        on_dir(config.find_project_root(vim.api.nvim_buf_get_name(bufnr)))
+    end,
 
     filetypes = { "java" },
 
@@ -126,7 +130,11 @@ return {
     on_attach = function(client, bufnr)
         require("lsp").common_on_attach(client, bufnr)
         require("lsp.jdtls.decompile").setup(client, bufnr)
-        require("lsp.jdtls.inlay_hints").setup(bufnr)
+        -- JDT LS registers `textDocument/inlayHint` dynamically after initialize,
+        -- so common_on_attach's supports_method check misses it.
+        require("lsp.inlay_hints").enable(bufnr)
+        require("lsp.inlay_hints").setup(bufnr)
+        require("lsp.jdtls.copy").setup(bufnr)
     end,
 
     settings = {

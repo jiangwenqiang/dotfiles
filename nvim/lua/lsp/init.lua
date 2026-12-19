@@ -73,6 +73,11 @@ function M.common_on_attach(client, bufnr)
   end
   add_lsp_buffer_keybindings(bufnr)
   add_lsp_buffer_options(bufnr)
+  -- Servers advertising inlayHint statically get the toggle here. Servers that
+  -- register it dynamically (jdtls) are handled in their provider's on_attach.
+  if client:supports_method("textDocument/inlayHint", bufnr) then
+    require("lsp.inlay_hints").setup(bufnr)
+  end
   lu.setup_document_symbols(client, bufnr)
 end
 

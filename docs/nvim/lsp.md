@@ -38,7 +38,8 @@ exclude mechanism.
 | `nvim/lua/lsp/manager.lua` | Enables and installs. `is_managed`, `is_installed`, `setup()`. Merges provider config, then the user's `cfg.lsp.servers[name]` override. The only module that knows about mason. |
 | `nvim/lua/lsp/init.lua` | Entry point. `common_capabilities` / `common_on_attach` / `common_on_init` / `common_on_exit`, and `setup()` which calls the manager. |
 | `nvim/lua/lsp/providers/*.lua` | Per-server overrides, merged over the defaults by `manager.resolve_config()`. `jdtls`, `jsonls`, `lua_ls`, `tailwindcss`, `vuels`, `yamlls`. |
-| `nvim/lua/lsp/jdtls/*` | jdtls-only helpers: `config.lua` (paths, markers, workspace dir), `lombok.lua`, `decompile.lua`, `inlay_hints.lua`, `cursor.lua` (Java type cursor on initial open). |
+| `nvim/lua/lsp/jdtls/*` | jdtls-only helpers: `config.lua` (paths, markers, root resolution, workspace dir), `lombok.lua`, `decompile.lua`, `cursor.lua` (Java type cursor on initial open), `copy.lua` (Java copy helpers; registers `<leader>ly` buffer-locally on jdtls attach to copy the fully qualified name under the cursor). |
+| `nvim/lua/lsp/inlay_hints.lua` | Generic inlay hints helpers: `setup` registers `<leader>lh` buffer-locally; `common_on_attach` calls it for servers advertising `textDocument/inlayHint`, and the jdtls provider calls `enable`/`setup` because JDT LS registers that capability dynamically after initialize. |
 | `nvim/lua/lsp/document-symbols.lua` | Telescope picker for `textDocument/documentSymbol`, using the shared symbol row layout. |
 | `nvim/lua/lsp/workspace-symbols.lua` | Async, debounced Telescope picker for `workspace/symbol`; skips empty queries and falls back to another buffer's client. |
 | `nvim/lua/lsp/symbol-layout.lua` | Shared symbol entry maker/display: content-aligned name, type and optional path columns sized to the result window. |
@@ -142,6 +143,13 @@ freeze to whatever buffer happened to be open then — so the provider is split 
   the config and hands that same copy to `cmd`, so `client_config.root_dir` is *this*
   client's project even though the stored config is static. `config.get_workspace_dir()`
   hashes the root, so each project gets its own Eclipse workspace.
+
+`root_dir` (not static `root_markers`) calls `config.find_project_root()`. It keeps the
+marker priority — a repository marker such as `.git` or `mvnw` normally wins — but checks
+the nearest `pom.xml` against the root reactor's `<modules>` chain. A nested Maven project
+the outer pom does not declare is not imported by jdtls, so its files resolve no Java
+elements (`java.getFullyQualifiedName` returns null); such an orphan module is opened with
+its own `pom.xml` as the root instead.
 
 `before_init` rather than `on_init`: Neovim sends `workspace/didChangeConfiguration` before
 `on_init` runs, so a setting written there would never reach the server. It mutates
