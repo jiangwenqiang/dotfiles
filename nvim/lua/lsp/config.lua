@@ -46,34 +46,40 @@ return {
   },
   buffer_mappings = {
     normal_mode = {
-      ["K"] = { "<cmd>lua vim.lsp.buf.hover({ border = 'rounded' })<cr>", "Show hover" },
-      ["gd"] = {
-        function()
-          require("telescope.builtin").lsp_definitions()
-        end,
-        "Goto definition",
+      ["K"] = {
+        rhs = "<cmd>lua vim.lsp.buf.hover({ border = 'rounded' })<cr>",
+        opts = { desc = "Show hover" },
       },
-      ["gD"] = { "<cmd>lua vim.lsp.buf.declaration()<cr>", "Goto Declaration" },
+      ["gd"] = {
+        rhs = function()
+          require("lsp.locations").definitions()
+        end,
+        opts = { desc = "Goto definition" },
+      },
+      ["gD"] = {
+        rhs = "<cmd>lua vim.lsp.buf.declaration()<cr>",
+        opts = { desc = "Goto Declaration" },
+      },
       ["gr"] = {
-        function()
-          require("telescope.builtin").lsp_references({
-            jump_type = "never",
+        rhs = function()
+          require("lsp.locations").references({
             include_current_line = true,
           })
         end,
-        "Goto references",
+        opts = { desc = "Goto references", nowait = true },
       },
       ["gI"] = {
-        function()
-          require("telescope.builtin").lsp_implementations({
-            jump_type = "never",
-          })
+        rhs = function()
+          require("lsp.locations").implementations()
         end,
-        "Goto Implementation",
+        opts = { desc = "Goto Implementation" },
       },
-      ["gs"] = { "<cmd>lua vim.lsp.buf.signature_help({ border = 'rounded' })<cr>", "show signature help" },
+      ["gs"] = {
+        rhs = "<cmd>lua vim.lsp.buf.signature_help({ border = 'rounded' })<cr>",
+        opts = { desc = "show signature help" },
+      },
       ["gL"] = {
-        function()
+        rhs = function()
           local float = vim.diagnostic.config().float
 
           if float then
@@ -83,7 +89,7 @@ return {
             vim.diagnostic.open_float(config)
           end
         end,
-        "Show line diagnostics",
+        opts = { desc = "Show line diagnostics" },
       },
     },
     insert_mode = {},

@@ -16,9 +16,13 @@ local function add_lsp_buffer_keybindings(bufnr)
   }
 
   for mode_name, mode_char in pairs(mappings) do
-    for key, remap in pairs(cfg.lsp.buffer_mappings[mode_name]) do
-      local opts = { buffer = bufnr, desc = remap[2], noremap = true, silent = true }
-      vim.keymap.set(mode_char, key, remap[1], opts)
+    for key, mapping in pairs(cfg.lsp.buffer_mappings[mode_name]) do
+      local opts = vim.tbl_extend("force", {
+        buffer = bufnr,
+        noremap = true,
+        silent = true,
+      }, mapping.opts or {})
+      vim.keymap.set(mode_char, key, mapping.rhs, opts)
     end
   end
 end

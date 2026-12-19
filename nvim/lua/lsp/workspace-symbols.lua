@@ -3,9 +3,8 @@
 
 local M = {}
 
-local pickers = require("telescope.pickers")
-local conf = require("telescope.config").values
 local actions = require("telescope.actions")
+local picker = require("lsp.picker")
 local symbol_layout = require("lsp.symbol-layout")
 
 local DEFAULT_DEBOUNCE_MS = 150
@@ -182,99 +181,32 @@ function M.pick(opts)
     return
   end
 
-  local debounce_ms = opts.debounce or DEFAULT_DEBOUNCE_MS
-  local timer = vim.uv.new_timer()
-  local cancel_request = function() end
-  local generation = 0
-
-  local function stop_timer()
-    if timer and not timer:is_closing() then
-      timer:stop()
-    end
-  end
-
-  local finder = setmetatable({
-    close = function()
-      generation = generation + 1
-      stop_timer()
-      if timer and not timer:is_closing() then
-        timer:close()
-      end
-      timer = nil
-      cancel_request()
-      cancel_request = function() end
+  picker.open(opts, {
+    prompt_title = "LSP Workspace Symbols",
+    entry_maker = opts.entry_maker or symbol_layout.entry_maker({ show_path = true }),
+    reload_on_prompt = true,
+    debounce_ms = opts.debounce or DEFAULT_DEBOUNCE_MS,
+    close_on_empty = false,
+    -- An empty query asks JDT LS for every symbol in the workspace, which is
+    -- expensive enough to stall later searches. Wait until the user types.
+    should_request = function(prompt)
+      return not prompt:match("^%s*$")
     end,
-  }, {
-    __call = function(_, prompt, process_result, process_complete)
-      stop_timer()
-      cancel_request()
-      generation = generation + 1
-      local this_generation = generation
-
-      local function request()
-        if this_generation ~= generation then
-          return
+    attach_mappings = function(_, map)
+      map("i", "<c-space>", actions.to_fuzzy_refine)
+      return true
+    end,
+    load = function(done, prompt)
+      return vim.lsp.buf_request_all(
+        bufnr,
+        "workspace/symbol",
+        { query = prompt },
+        function(results)
+          done(collect_items(results))
         end
-        -- An empty query asks JDT LS for every symbol in the workspace, which is
-        -- expensive enough to stall later searches. Wait until the user types.
-        if prompt:match("^%s*$") then
-          process_complete()
-          return
-        end
-        cancel_request = vim.lsp.buf_request_all(
-          bufnr,
-          "workspace/symbol",
-          { query = prompt },
-          function(results)
-            if this_generation ~= generation then
-              return
-            end
-            local entry_maker = opts.entry_maker
-              or symbol_layout.entry_maker({ show_path = true })
-            local entries = {}
-            for _, item in ipairs(collect_items(results)) do
-              local entry = entry_maker(item)
-              if entry then
-                entries[#entries + 1] = entry
-              end
-            end
-            local index = 0
-            for _, entry in ipairs(entries) do
-              index = index + 1
-              entry.index = index
-              if process_result(entry) then
-                break
-              end
-            end
-            process_complete()
-          end
-        )
-      end
-
-      if not timer then
-        return
-      end
-
-      if debounce_ms > 0 then
-        timer:start(debounce_ms, 0, vim.schedule_wrap(request))
-      else
-        vim.schedule(request)
-      end
+      )
     end,
   })
-
-  pickers
-    .new(opts, {
-      prompt_title = "LSP Workspace Symbols",
-      finder = finder,
-      previewer = conf.qflist_previewer(opts),
-      sorter = conf.generic_sorter(opts),
-      attach_mappings = function(_, map)
-        map("i", "<c-space>", actions.to_fuzzy_refine)
-        return true
-      end,
-    })
-    :find()
 end
 
 return M
