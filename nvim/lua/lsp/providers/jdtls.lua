@@ -8,6 +8,7 @@ local lombok = require("lsp.jdtls.lombok")
 -- catch the initial BufReadPost. Keeping it here lets the JDTLS provider own
 -- Java-specific autocmds rather than core/autocmds.lua.
 require("lsp.jdtls.cursor").setup()
+require("lsp.jdtls.copy").setup()
 
 ---Session-scoped settings. These do not depend on the project, so resolving them once
 ---is correct. Everything project-dependent (`-data`, `maven.userSettings`) is computed
@@ -134,7 +135,6 @@ return {
         -- so common_on_attach's supports_method check misses it.
         require("lsp.inlay_hints").enable(bufnr)
         require("lsp.inlay_hints").setup(bufnr)
-        require("lsp.jdtls.copy").setup(bufnr)
     end,
 
     settings = {
