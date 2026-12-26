@@ -1,0 +1,161 @@
+{
+  "Comment.nvim": {
+    "commit": "e30b7f2"
+  },
+  "LuaSnip": {
+    "commit": "8f449f0"
+  },
+  "alpha-nvim": {
+    "commit": "764cb9e"
+  },
+  "bigfile.nvim": {
+    "commit": "33eb067"
+  },
+  "bufferline.nvim": {
+    "commit": "655133c"
+  },
+  "cmp-buffer": {
+    "commit": "b74fab3"
+  },
+  "cmp-cmdline": {
+    "commit": "d126061"
+  },
+  "cmp-nvim-lsp": {
+    "commit": "cd4ee08"
+  },
+  "cmp-path": {
+    "commit": "c642487"
+  },
+  "cmp_luasnip": {
+    "commit": "98d9cb5"
+  },
+  "fidget.nvim": {
+    "commit": "9e02016"
+  },
+  "flash.nvim": {
+    "commit": "5f0f270"
+  },
+  "friendly-snippets": {
+    "commit": "7a1c9f7"
+  },
+  "gitsigns.nvim": {
+    "commit": "af9d944"
+  },
+  "indent-blankline.nvim": {
+    "commit": "241f445"
+  },
+  "kulala.nvim": {
+    "commit": "0ed96c8"
+  },
+  "lazy.nvim": {
+    "commit": "bd97f99"
+  },
+  "lir.nvim": {
+    "commit": "f1291b8"
+  },
+  "lualine.nvim": {
+    "commit": "221ce6b"
+  },
+  "lunar.nvim": {
+    "commit": "08bbc93"
+  },
+  "markdown-preview.nvim": {
+    "commit": "a923f5f"
+  },
+  "mason-lspconfig.nvim": {
+    "commit": "761d376"
+  },
+  "mason.nvim": {
+    "commit": "2a6940a"
+  },
+  "neodev.nvim": {
+    "commit": "46aa467"
+  },
+  "nlsp-settings.nvim": {
+    "commit": "8f6393e"
+  },
+  "none-ls.nvim": {
+    "commit": "838f6f9"
+  },
+  "nvim-autopairs": {
+    "commit": "f44225b"
+  },
+  "nvim-cmp": {
+    "commit": "fe29aba"
+  },
+  "nvim-dap": {
+    "commit": "844fb68"
+  },
+  "nvim-dap-ui": {
+    "commit": "cc9dd33"
+  },
+  "nvim-lspconfig": {
+    "commit": "f8af374"
+  },
+  "nvim-mybatis": {
+    "commit": "ffc85df"
+  },
+  "nvim-navic": {
+    "commit": "455808f"
+  },
+  "nvim-nio": {
+    "commit": "edcc181"
+  },
+  "nvim-surround": {
+    "commit": "8b47db6"
+  },
+  "nvim-tree.lua": {
+    "commit": "017a2e4"
+  },
+  "nvim-treesitter": {
+    "commit": "8ba77e7"
+  },
+  "nvim-ts-context-commentstring": {
+    "commit": "6141a40"
+  },
+  "nvim-ufo": {
+    "commit": "ab3eb12"
+  },
+  "nvim-web-devicons": {
+    "commit": "a4ae0b8"
+  },
+  "onedarker.nvim": {
+    "commit": "b00dd21"
+  },
+  "plenary.nvim": {
+    "commit": "74b06c6"
+  },
+  "project.nvim": {
+    "commit": "8c6bad7"
+  },
+  "promise-async": {
+    "commit": "a1502a8"
+  },
+  "schemastore.nvim": {
+    "commit": "eb6efc4"
+  },
+  "structlog.nvim": {
+    "commit": "45b26a2"
+  },
+  "telescope-fzf-native.nvim": {
+    "commit": "b25b749"
+  },
+  "telescope.nvim": {
+    "commit": "1e1bab7"
+  },
+  "toggleterm.nvim": {
+    "commit": "9a88eae"
+  },
+  "tokyonight.nvim": {
+    "commit": "5909510"
+  },
+  "vim-illuminate": {
+    "commit": "1cc33d3"
+  },
+  "vim-visual-multi": {
+    "commit": "a6975e7"
+  },
+  "which-key.nvim": {
+    "commit": "3aab214"
+  }
+}

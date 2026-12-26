@@ -1,0 +1,12 @@
+tags*
+.netrwhist
+nvim-settings.lua
+
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+
+.luarc.json
+.luacheckcache
