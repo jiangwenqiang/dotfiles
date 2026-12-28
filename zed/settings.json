@@ -1,0 +1,159 @@
+{
+  "cli_default_open_behavior": "existing_window",
+  "agent_servers": {
+    "amp-acp": {
+      "type": "registry"
+    },
+    "codex-acp": {
+      "type": "registry"
+    },
+    "claude-acp": {
+      "type": "registry"
+    }
+  },
+  "agent": {
+    "favorite_models": [],
+    "always_allow_tool_actions": true,
+    "model_parameters": []
+  },
+  "auto_update": false,
+  "vim_mode": true,
+  "ui_font_size": 16,
+  "buffer_font_size": 15,
+  "theme": {
+    "mode": "system",
+    "light": "Ayu Mirage",
+    "dark": "One Dark"
+  },
+  "format_on_save": "off",
+  "lsp": {
+    "vtsls": {
+      "settings": {
+        "typescript": {
+          "updateImportsOnFileMove": {
+            "enabled": "always"
+          }
+        },
+        "javascript": {
+          "updateImportsOnFileMove": {
+            "enabled": "always"
+          }
+        }
+      },
+      "enable_lsp_tasks": true
+    },
+    "jdtls": {
+      "initialization_options": {
+        "settings": {
+          "java": {
+            "configuration": {
+              "updateBuildConfiguration": "interactive",
+              "runtimes": [
+                {
+                  "name": "JavaSE-1.8",
+                  "path": "/Users/hermes/.sdkman/candidates/java/8.0.512.0-fx+9-zulu/", // Zulu *with JavaFX*: Temurin has no arm64 macOS JDK 8, and plain Zulu 8 ships no jfxrt.jar
+                  "sources": "/Users/hermes/.sdkman/candidates/java/8.0.512.0-fx+9-zulu/src.zip"
+                },
+                {
+                  "name": "JavaSE-17",
+                  "path": "/Users/hermes/.sdkman/candidates/java/17.0.20.1+1-tem/", // newest Temurin 17 SDKMAN builds for both arm64 and x64
+                  "sources": "/Users/hermes/.sdkman/candidates/java/17.0.20.1+1-tem/lib/src.zip"
+                },
+                {
+                  "name": "JavaSE-21",
+                  "path": "/Users/hermes/.sdkman/candidates/java/21.0.13.1+2-tem/",
+                  "sources": "/Users/hermes/.sdkman/candidates/java/21.0.13.1+2-tem/lib/src.zip"
+                },
+                {
+                  "name": "JavaSE-25",
+                  "path": "/Users/hermes/.sdkman/candidates/java/25.0.5.1+2-tem/",
+                  "sources": "/Users/hermes/.sdkman/candidates/java/25.0.5.1+2-tem/lib/src.zip"
+                }
+              ]
+            },
+            "import": {
+              "gradle": {
+                "enabled": true
+              },
+              "maven": {
+                "enabled": true
+              },
+              "exclusions": [
+                "**/node_modules/**",
+                "**/.metadata/**",
+                "**/archetype-resources/**",
+                "**/META-INF/maven/**",
+                "/**/test/**"
+              ]
+            },
+            "trace": {
+              "server": "verbose"
+            },
+            "maven": {
+              "downloadSources": false,
+              "updateSnapshots": true
+            }
+          }
+        }
+      },
+      "settings": {
+        // Pin jdtls 1.63.0: 1.64.0 registers the JavaSE/compact* execution environments,
+        // which makes m2e map every Java 8 project to compact3 (m2e-core#2273). 1.63.0
+        // predates that registration, so Java 8 projects get the full JavaSE-1.8.
+        // Copied out of Zed's extension work dir because the extension deletes old versions.
+        // 1.63.0 registers no compact* EEs, so runtimes needs no JavaSE/compact3-1.8 entry.
+        "jdtls_launcher": "~/.local/opt/jdtls/1.63.0/bin/jdtls",
+        // Separate workspace, so the projects are re-imported with JavaSE-1.8 instead of
+        // reusing the classpath 1.64.0 wrote.
+        "data_directory": "~/Library/Caches/jdtls/1.63.0",
+        "java": {
+          "home": "/Users/hermes/.sdkman/candidates/java/25.0.5.1+2-tem/",
+          "errors": {
+            "incompleteClasspath": {
+              "severity": "warning"
+            }
+          },
+          "jdt": {
+            "ls": {
+              "lombokSupport": {
+                "enabled": true
+              }
+            }
+          },
+          "referencesCodeLens": {
+            "enabled": false
+          },
+          "signatureHelp": {
+            "enabled": false
+          },
+          "implementationsCodeLens": {
+            "enabled": false
+          },
+          "format": {
+            "enabled": true
+          },
+          "saveActions": {
+            "organizeImports": false
+          },
+          "contentProvider": {
+            "preferred": null
+          },
+          "autobuild": {
+            "enabled": true
+          },
+          "completion": {
+            "favoriteStaticMembers": [
+              "org.junit.Assert.*",
+              "org.junit.Assume.*",
+              "org.junit.jupiter.api.Assertions.*",
+              "org.junit.jupiter.api.Assumptions.*",
+              "org.junit.jupiter.api.DynamicContainer.*",
+              "org.junit.jupiter.api.DynamicTest.*"
+            ],
+            "importOrder": ["java", "javax", "com", "org"]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+# --- macOS 系统文件 ---
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Trashes
+.Spotlight-V100
+.fseventsd
+lazy-lock.json
+
+# zsh
+.zcompdump*
+.zsh_history
+.claude-code.zsh
+zsh/ai.zsh
+zsh/.zsh_sessions/
+
+# zed files
+zed/prompts/
+zed/conversations/
+zed/themes/
+
+# herdr —— 只跟踪 config.toml 和插件配置，运行期状态一律忽略
+/herdr/*
+!/herdr/config.toml
+!/herdr/plugins/
+/herdr/plugins/*
+!/herdr/plugins/config/
+/herdr/plugins/config/*
+!/herdr/plugins/config/herdr-bar/
+/herdr/plugins/config/herdr-bar/*
+!/herdr/plugins/config/herdr-bar/config.json

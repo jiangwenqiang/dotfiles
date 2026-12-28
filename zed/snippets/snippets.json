@@ -1,0 +1,23 @@
+{
+  "JDTLS LSP Config": {
+    "prefix": "jdtls",
+    "body": [
+      "\"lsp\": {",
+      "    \"jdtls\": {",
+      "      \"initialization_options\": {",
+      "        \"settings\": {",
+      "          \"java\": {",
+      "            \"configuration\": {",
+      "              \"maven\": {",
+      "                \"userSettings\": \"~/.m2/settings@gitlab.${1:rta-os.com}.xml\"",
+      "              }",
+      "            }",
+      "          }",
+      "        }",
+      "      }",
+      "    }",
+      "  }"
+    ],
+    "description": "Insert JDTLS config (initialization_options) with custom Maven settings"
+  }
+}
